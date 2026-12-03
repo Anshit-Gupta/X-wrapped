@@ -3,8 +3,8 @@
   'use strict';
 
   const SITE_NAME = '■ xwrapped';
-  const SITE_URL = 'https://x-wrappedd.vercel.app/';
-  const SHARE_CAPTION = `Here's my X Wrapped!\n\nGet your X Wrap here: ${SITE_URL}`;
+  const SHARE_CAPTION = "Here's my X Wrapped!\n\nGet your X Wrap here: x-wrappedd.vercel.app";
+  const SHARE_PASTE_HINT = 'Paste the copied card into your X draft. On desktop, use Ctrl+V or ⌘V.';
   const MADE_BY = { handle: '@AnshitGupta7x7', url: 'https://x.com/AnshitGupta7x7' };
   const AUTO_MS = 6500;
 
@@ -470,14 +470,15 @@
         <button data-c="pink" style="background:var(--pink)" aria-label="Pink"></button>
       </div>
 
+      <p class="share-hint" id="share-hint" role="status">${SHARE_PASTE_HINT}</p>
       <div class="actions">
-        <button class="btn primary" id="share-btn">Share on X</button>
+        <button class="btn primary" id="share-btn" aria-describedby="share-hint">Copy &amp; open X</button>
         <button class="btn ghost" id="save-btn">Save image</button>
       </div>
       <div class="mini-actions mono">
         <button id="replay-btn">↺ Replay</button>
         <button id="copy-btn">Copy image</button>
-        <button id="composer-btn" hidden>Open X ↗</button>
+        <button id="composer-btn" aria-describedby="share-hint" hidden>Copy &amp; open X</button>
         <button id="new-btn">New file →</button>
       </div>
       <a class="final-madeby mono" href="${MADE_BY.url}" target="_blank" rel="noopener">Made by ${MADE_BY.handle}</a>`;
@@ -655,9 +656,10 @@
       // File sharing is optional. The web composer remains available.
     } finally {
       if (sharePreview === preview) {
-        btn.textContent = 'Share on X';
+        btn.textContent = preview.file ? 'Share on X' : 'Copy & open X';
         btn.disabled = false;
         $('#composer-btn').hidden = !preview.file;
+        $('#share-hint').textContent = preview.file ? 'Choose X in your share sheet, or use Copy & open X and paste the card.' : SHARE_PASTE_HINT;
       }
     }
   }
@@ -678,7 +680,9 @@
   async function openXComposer() {
     const url = 'https://x.com/intent/tweet?text=' + encodeURIComponent(SHARE_CAPTION);
     const copied = await copyCardToClipboard(sharePreview?.file);
-    toast(copied ? 'Card copied. Paste it into your X post.' : 'Use Save image to attach your card on X.');
+    $('#share-hint').textContent = copied
+      ? `Card copied. ${SHARE_PASTE_HINT}`
+      : 'Clipboard unavailable. Use Save image, then attach the card in X.';
 
     const composer = window.open('', '_blank');
     if (composer) {

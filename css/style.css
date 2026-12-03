@@ -269,7 +269,8 @@ body.dragging .drop-overlay { opacity: 1; }
 .swatches button:hover { transform: scale(1.1); }
 .swatches button.on { outline-color: #fff; }
 
-.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 348px; margin-top: 18px; }
+.share-hint { width: 100%; max-width: 348px; margin-top: 18px; color: #cfcfcf; font-size: 14px; line-height: 1.4; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 348px; margin-top: 10px; }
 .btn { font-family: var(--display); font-weight: 700; font-size: 16px; padding: 16px 12px; border-radius: 999px; letter-spacing: -.02em; transition: transform .15s; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .btn:hover { transform: translateY(-2px); }
 .btn.primary { background: var(--lime); color: var(--ink); }
