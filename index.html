@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>X Wrapped 2026 — your year on X</title>
+  <meta name="description" content="Drop your X Analytics CSV and get your 2026 on X as a story: reach, viral day, streaks, heatmap and a card to share. Runs 100% in your browser." />
+  <meta property="og:title" content="X Wrapped 2026 — your year on X" />
+  <meta property="og:description" content="Your reach, viral day, streaks and heatmap — as a shareable story. 100% in your browser." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#f4f1ea" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='8' fill='%23d8ff3e' stroke='%230e0e0e' stroke-width='2.5'/%3E%3Cpath d='M10 10l12 12M22 10L10 22' stroke='%230e0e0e' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800;900&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+</head>
+<body>
+
+  <!-- ============ LANDING ============ -->
+  <section id="landing" class="screen active">
+    <nav class="nav">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>
+        </span>
+        X Wrapped <span class="brand-year">2026</span>
+      </a>
+      <a class="nav-link" href="https://x.com/AnshitGupta7x7" target="_blank" rel="noopener">Made by @AnshitGupta7x7 →</a>
+    </nav>
+
+    <main class="hero">
+      <div class="hero-copy">
+        <h1>Your year<br/>on <em>X.</em></h1>
+        <p class="lede">Drop your X Analytics CSV. We replay your 2026 as a story: reach, your viral day, streaks, followers. Then you get a card to share.</p>
+
+        <ol class="steps">
+          <li><span class="step-n">1</span><span>Open <a href="https://x.com/i/account_analytics" target="_blank" rel="noopener"><b>X Analytics</b></a> → Overview</span></li>
+          <li><span class="step-n">2</span><span>Set range to <b>1 year</b> → <b>Export data</b> (CSV)</span></li>
+          <li><span class="step-n">3</span><span>Add your handle and drop the file below</span></li>
+        </ol>
+
+        <form class="drop" id="drop-form" autocomplete="off">
+          <span class="at">@</span>
+          <input id="handle" name="handle" type="text" maxlength="15" placeholder="your-handle" spellcheck="false" aria-label="Your X handle (optional)" />
+          <button type="button" class="drop-btn" id="pick-btn">Unwrap 2026 <span aria-hidden="true">→</span></button>
+          <input type="file" id="file-input" accept=".csv,text/csv" hidden />
+        </form>
+        <p class="drop-hint mono">or drag your CSV anywhere on this page</p>
+
+        <div class="sub-links">
+          <button type="button" class="u-link" id="demo-btn">Watch a demo →</button>
+          <span class="note">Needs X Premium (for the analytics export) · Nothing leaves your browser</span>
+        </div>
+      </div>
+
+      <div class="deco" aria-hidden="true">
+        <div class="deco-grid" id="deco-grid"></div>
+        <div class="sticker">2026</div>
+        <div class="sticker sticker-2">your<br/>year</div>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <span>Made by <a href="https://x.com/AnshitGupta7x7" target="_blank" rel="noopener"><b>@AnshitGupta7x7</b></a></span>
+      <span class="muted">Not affiliated with X Corp. Your data never leaves your browser.</span>
+    </footer>
+
+    <div class="drop-overlay" id="drop-overlay"><span>Drop your CSV</span></div>
+  </section>
+
+  <!-- ============ STORY ============ -->
+  <section id="story" class="screen">
+    <div class="stage">
+      <button class="arrow" id="prev-btn" aria-label="Previous">←</button>
+      <div class="phone" id="phone" data-theme="green">
+        <div class="progress" id="progress"></div>
+        <div class="topbar">
+          <span class="mono tb-brand"><i></i>X WRAPPED</span>
+          <button class="tb-close mono" id="close-btn" aria-label="Close">✕</button>
+        </div>
+        <div class="slides" id="slides"></div>
+      </div>
+      <button class="arrow" id="next-btn" aria-label="Next">→</button>
+    </div>
+    <a class="story-madeby mono" href="https://x.com/AnshitGupta7x7" target="_blank" rel="noopener">Made by @AnshitGupta7x7</a>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
