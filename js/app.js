@@ -1,9 +1,10 @@
-/* X Wrapped — everything runs in the browser. No data is uploaded anywhere. */
+/* X Wrapped — CSV processing runs in the browser. */
 (() => {
   'use strict';
 
   const SITE_NAME = '■ xwrapped';
   const SITE_URL = 'https://x-wrappedd.vercel.app/';
+  const SHARE_CAPTION = `Here's my X Wrapped!\n\nGet your X Wrap here: ${SITE_URL}`;
   const MADE_BY = { handle: '@AnshitGupta7x7', url: 'https://x.com/AnshitGupta7x7' };
   const AUTO_MS = 6500;
 
@@ -476,6 +477,7 @@
       <div class="mini-actions mono">
         <button id="replay-btn">↺ Replay</button>
         <button id="copy-btn">Copy image</button>
+        <button id="composer-btn" hidden>Open X ↗</button>
         <button id="new-btn">New file →</button>
       </div>
       <a class="final-madeby mono" href="${MADE_BY.url}" target="_blank" rel="noopener">Made by ${MADE_BY.handle}</a>`;
@@ -519,6 +521,7 @@
     $('#prev-btn').disabled = story.i === 0;
     $('#next-btn').disabled = story.i === story.n - 1;
     runCounts(cur);
+    if (story.i === story.n - 1) prepareShareFile();
   }
 
   function tick(now) {
@@ -592,13 +595,18 @@
   })();
 
   /* ---------------- share ---------------- */
+  let sharePreview;
+
   function bindFinal() {
     const card = $('#share-card');
+    sharePreview = null;
     $$('#swatches button').forEach(b => b.onclick = () => {
       $$('#swatches button').forEach(x => x.classList.toggle('on', x === b));
       card.dataset.c = b.dataset.c;
+      prepareShareFile();
     });
     $('#share-btn').onclick = shareToX;
+    $('#composer-btn').onclick = openXComposer;
     $('#save-btn').onclick = async () => { const blob = await renderCard(); if (blob) { download(blob); toast('Saved! Now flex it on X.'); } };
     $('#copy-btn').onclick = copyImage;
     $('#replay-btn').onclick = () => go(0);
@@ -625,13 +633,51 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
-  async function shareToX() {
-    const text = `Here's my X Wrapped!\n\nGet your X Wrap here: ${SITE_URL}`;
-    const url = 'https://x.com/intent/tweet?text=' + encodeURIComponent(text);
+  async function prepareShareFile() {
+    if (!navigator.share || !navigator.canShare || !matchMedia('(pointer: coarse)').matches || !window.html2canvas) return;
+    const card = $('#share-card');
+    const theme = card.dataset.c;
+    const width = card.clientWidth;
+    if (sharePreview?.card === card && sharePreview.theme === theme && sharePreview.width === width) return;
+
+    // Prepare the PNG before the click so the browser still has its user activation.
+    const preview = { card, theme, width, file: null };
+    sharePreview = preview;
     const btn = $('#share-btn');
     btn.disabled = true;
-    const copied = await copyCardToClipboard();
-    btn.disabled = false;
+    btn.textContent = 'Preparing image…';
+    try {
+      const blob = await renderCard();
+      if (!blob || sharePreview !== preview) return;
+      const file = new File([blob], `x-wrapped-${story.stats.year}.png`, { type: 'image/png' });
+      if (navigator.canShare({ files: [file], text: SHARE_CAPTION })) preview.file = file;
+    } catch {
+      // File sharing is optional. The web composer remains available.
+    } finally {
+      if (sharePreview === preview) {
+        btn.textContent = 'Share on X';
+        btn.disabled = false;
+        $('#composer-btn').hidden = !preview.file;
+      }
+    }
+  }
+
+  async function shareToX() {
+    const file = sharePreview?.file;
+    if (file) {
+      try {
+        await navigator.share({ files: [file], text: SHARE_CAPTION });
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+      }
+    }
+    await openXComposer();
+  }
+
+  async function openXComposer() {
+    const url = 'https://x.com/intent/tweet?text=' + encodeURIComponent(SHARE_CAPTION);
+    const copied = await copyCardToClipboard(sharePreview?.file);
     toast(copied ? 'Card copied. Paste it into your X post.' : 'Use Save image to attach your card on X.');
 
     const composer = window.open('', '_blank');
@@ -643,10 +689,10 @@
     }
   }
 
-  async function copyCardToClipboard() {
+  async function copyCardToClipboard(file) {
     if (!navigator.clipboard || !window.ClipboardItem) return false;
     try {
-      const blobPromise = renderCard().then(blob => {
+      const blobPromise = (file ? Promise.resolve(file) : renderCard()).then(blob => {
         if (!blob) throw new Error('No image to copy');
         return blob;
       });
@@ -738,5 +784,9 @@
     g.innerHTML = h;
   })();
 
-  window.addEventListener('resize', () => { if ($('#story').classList.contains('active')) fitAll($('#slides')); });
+  window.addEventListener('resize', () => {
+    if (!$('#story').classList.contains('active')) return;
+    fitAll($('#slides'));
+    if ($('.slide.final.active')) prepareShareFile();
+  });
 })();
