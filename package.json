@@ -1,0 +1,23 @@
+{
+  "name": "x-wrapped",
+  "version": "1.0.0",
+  "description": "Your year on X - Drop your X Analytics CSV and get your 2026 on X as a story",
+  "main": "index.html",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Anshit-Gupta/X-wrapped.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Anshit-Gupta/X-wrapped/issues"
+  },
+  "homepage": "https://github.com/Anshit-Gupta/X-wrapped#readme",
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
+}
