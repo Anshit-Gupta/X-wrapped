@@ -3,6 +3,7 @@
   'use strict';
 
   const SITE_NAME = '■ xwrapped';
+  const SITE_URL = 'https://x-wrappedd.vercel.app/';
   const MADE_BY = { handle: '@AnshitGupta7x7', url: 'https://x.com/AnshitGupta7x7' };
   const AUTO_MS = 6500;
 
@@ -624,35 +625,41 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
-  function shareText() {
-    const s = story.stats, t = s.totals;
-    return `My ${s.year} on X 📈\n\n${fmtC(t.impressions)} impressions\n🔥 ${s.streak}-day streak\n🚀 Viral day: ${fmtDate(s.viral.date)} (${fmtC(s.viral.impressions)})\nI'm "${s.persona.name}"\n\nGet your X Wrapped 👇\n${location.origin}${location.pathname}`;
+  async function shareToX() {
+    const text = `Here's my X Wrapped!\n\nGet your X Wrap here: ${SITE_URL}`;
+    const url = 'https://x.com/intent/tweet?text=' + encodeURIComponent(text);
+    const btn = $('#share-btn');
+    btn.disabled = true;
+    const copied = await copyCardToClipboard();
+    btn.disabled = false;
+    toast(copied ? 'Card copied. Paste it into your X post.' : 'Use Save image to attach your card on X.');
+
+    const composer = window.open('', '_blank');
+    if (composer) {
+      composer.opener = null;
+      composer.location.replace(url);
+    } else {
+      window.location.assign(url);
+    }
   }
 
-  async function shareToX() {
-    const btn = $('#share-btn'); const label = btn.textContent;
-    btn.textContent = 'Making image…';
-    const blob = await renderCard();
-    btn.textContent = label;
-    if (!blob) return;
-    const file = new File([blob], `x-wrapped-${story.stats.year}.png`, { type: 'image/png' });
-    const isTouch = matchMedia('(pointer: coarse)').matches;
-    if (isTouch && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], text: shareText() }); return; }
-      catch (e) { if (e.name === 'AbortError') return; }
-    }
-    download(blob);
-    window.open('https://x.com/intent/post?text=' + encodeURIComponent(shareText()), '_blank', 'noopener');
-    toast('Image downloaded. Attach it to your post!');
+  async function copyCardToClipboard() {
+    if (!navigator.clipboard || !window.ClipboardItem) return false;
+    try {
+      const blobPromise = renderCard().then(blob => {
+        if (!blob) throw new Error('No image to copy');
+        return blob;
+      });
+      // Some browsers reject the clipboard write before the image finishes rendering.
+      blobPromise.catch(() => {});
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);
+      return true;
+    } catch { return false; }
   }
 
   async function copyImage() {
-    try {
-      if (!navigator.clipboard || !window.ClipboardItem) throw 0;
-      const blobPromise = renderCard().then(b => { if (!b) throw 0; return b; });
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);
-      toast('Copied. Paste it straight into your post.');
-    } catch { toast('Copy not supported here. Use Save image.'); }
+    const copied = await copyCardToClipboard();
+    toast(copied ? 'Copied. Paste it straight into your post.' : 'Copy not supported here. Use Save image.');
   }
 
   let toastT = 0;
