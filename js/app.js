@@ -537,18 +537,48 @@
     story.raf = requestAnimationFrame(tick);
   }
 
-  async function startStory(stats, who) {
+  async function startStory(stats, who, photoHandle = who.handle) {
     story.stats = stats; story.who = who;
     $('#slides').innerHTML = buildSlides(stats, who);
     story.n = $$('.slide').length;
     $('#progress').innerHTML = '<span><i></i></span>'.repeat(story.n);
     show('story');
+    if (photoHandle) loadProfilePhoto(photoHandle, who);
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     fitAll($('#slides'));
     bindFinal();
     go(0);
     cancelAnimationFrame(story.raf); story.last = 0;
     story.raf = requestAnimationFrame(tick);
+  }
+
+  async function loadProfilePhoto(handle, who) {
+    try {
+      const response = await fetch(`https://unavatar.io/x/${encodeURIComponent(handle)}?fallback=false`, {
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        signal: AbortSignal.timeout(4000),
+      });
+      if (!response.ok) return;
+      const blob = await response.blob();
+      if (!/^image\/(avif|gif|jpeg|png|webp)$/i.test(blob.type)) return;
+      // A local image source lets html2canvas include the photo in the exported card.
+      const source = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+      const photo = new Image();
+      photo.alt = '';
+      photo.src = source;
+      await photo.decode();
+      if (story.who !== who || !$('#story').classList.contains('active')) return;
+      $$('.avatar-tile, .c-av', $('#slides')).forEach(tile => tile.replaceChildren(photo.cloneNode()));
+      if ($('.slide.final.active')) prepareShareFile();
+    } catch {
+      // The initial is already visible when lookup or image decoding fails.
+    }
   }
 
   function show(id) {
@@ -637,12 +667,13 @@
   async function prepareShareFile() {
     if (!navigator.share || !navigator.canShare || !matchMedia('(pointer: coarse)').matches || !window.html2canvas) return;
     const card = $('#share-card');
+    const avatar = $('.c-av img', card);
     const theme = card.dataset.c;
     const width = card.clientWidth;
-    if (sharePreview?.card === card && sharePreview.theme === theme && sharePreview.width === width) return;
+    if (sharePreview?.card === card && sharePreview.avatar === avatar && sharePreview.theme === theme && sharePreview.width === width) return;
 
     // Prepare the PNG before the click so the browser still has its user activation.
-    const preview = { card, theme, width, file: null };
+    const preview = { card, avatar, theme, width, file: null };
     sharePreview = preview;
     const btn = $('#share-btn');
     btn.disabled = true;
@@ -773,7 +804,8 @@
     return lines.join('\n');
   }
   $('#demo-btn').onclick = () => {
-    startStory(computeStats(readRows(demoCSV())), { handle: cleanHandle($('#handle').value) || 'demo' });
+    const handle = cleanHandle($('#handle').value);
+    startStory(computeStats(readRows(demoCSV())), { handle: handle || 'demo' }, handle);
   };
 
   /* landing decoration */
